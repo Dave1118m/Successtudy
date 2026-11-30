@@ -22,7 +22,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 public class MainActivity extends AppCompatActivity {
 
     private BottomNavigationView bottomNavigation;
-    private FloatingActionButton fabQuickAction;
     private SessionManager sessionManager;
     private AppDao appDao;
 
@@ -36,6 +35,9 @@ public class MainActivity extends AppCompatActivity {
             androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbar);
             if (toolbar != null) {
                 setSupportActionBar(toolbar);
+                if (getSupportActionBar() != null) {
+                    getSupportActionBar().hide();
+                }
             }
             
             // Initialize SessionManager before any usage
@@ -55,15 +57,10 @@ public class MainActivity extends AppCompatActivity {
             }
 
             bottomNavigation = findViewById(R.id.bottom_navigation);
-            fabQuickAction = findViewById(R.id.fab_quick_action);
 
             if (bottomNavigation == null) {
                 android.util.Log.e("MainActivity", "bottom_navigation not found in layout");
                 return;
-            }
-            
-            if (fabQuickAction == null) {
-                android.util.Log.e("MainActivity", "fab_quick_action not found in layout");
             }
 
             // Check if an initial target tab was requested
@@ -107,25 +104,6 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return false;
             });
-
-            // FAB Quick Action triggers choice Dialog
-            if (fabQuickAction != null) {
-                fabQuickAction.setOnClickListener(v -> {
-                    String[] choices = {"Quick Upload Notes", "Start AI Quiz Session"};
-                    new androidx.appcompat.app.AlertDialog.Builder(this)
-                        .setTitle("SuccessStudy Quick Launcher")
-                        .setItems(choices, (dialog, which) -> {
-                            if (which == 0) {
-                                // Upload notes
-                                bottomNavigation.setSelectedItemId(R.id.nav_upload);
-                            } else if (which == 1) {
-                                // Quiz
-                                bottomNavigation.setSelectedItemId(R.id.nav_quiz);
-                            }
-                        })
-                        .show();
-                });
-            }
         } catch (Exception e) {
             android.util.Log.e("MainActivity", "Error in onCreate", e);
             Toast.makeText(this, "Error initializing app: " + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -170,6 +148,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        super.onBackPressed();
+        if (bottomNavigation != null && bottomNavigation.getSelectedItemId() != R.id.nav_home) {
+            bottomNavigation.setSelectedItemId(R.id.nav_home);
+        } else {
+            super.onBackPressed();
+        }
     }
 }

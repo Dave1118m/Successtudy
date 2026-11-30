@@ -1,6 +1,7 @@
 package com.example.successtudy.database.dao;
 
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
@@ -49,6 +50,15 @@ public interface AppDao {
 
     @Query("SELECT * FROM notes WHERE uploaderId = :uploaderId")
     List<Note> getNotesByUploader(int uploaderId);
+
+    @Delete
+    void deleteNote(Note note);
+
+    @Query("DELETE FROM notes WHERE id = :noteId")
+    void deleteNoteById(int noteId);
+
+    @Query("DELETE FROM quizzes WHERE noteId = :noteId")
+    void deleteQuizzesForNote(int noteId);
 
     // --- Quiz Queries ---
     @Insert

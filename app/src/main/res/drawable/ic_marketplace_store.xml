@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+  <!-- Store Roof / Awning in Teal -->
+  <path
+      android:fillColor="#00BFA6"
+      android:pathData="M8,8L40,8L42,18L6,18Z"/>
+  <!-- Awning Scallops in Soft Aqua -->
+  <path
+      android:fillColor="#80DEEA"
+      android:pathData="M6,18C8,20 12,20 14,18C16,20 20,20 22,18C24,20 28,20 30,18C32,20 36,20 38,18C40,20 44,20 46,18L42,18L6,18Z"/>
+  <!-- Store Front in Deep Aqua Marine -->
+  <path
+      android:fillColor="#00838F"
+      android:pathData="M10,20L10,40L38,40L38,20ZM22,36L14,36L14,24L22,24ZM34,36L26,36L26,24L34,24Z"/>
+  <!-- Store Door in Crisp Pure White -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M20,26L16,26L16,34L20,34ZM32,26L28,26L28,34L32,34Z"/>
+</vector>

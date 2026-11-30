@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+  <!-- Modern Upload Arrow in Vibrant Teal -->
+  <path
+      android:fillColor="#00BFA6"
+      android:pathData="M24,8L12,20L17,20L17,34L31,34L31,20L36,20L24,8Z"/>
+  <path
+      android:fillColor="#00BFA6"
+      android:pathData="M10,38L38,38L38,42L10,42Z"/>
+</vector>

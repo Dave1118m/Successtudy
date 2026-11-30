@@ -5,448 +5,589 @@
     android:layout_height="match_parent"
     android:background="@color/bg_dark">
 
-    <!-- STATE 1: SETUP SCREEN -->
+    <!-- ======================================================== -->
+    <!-- STATE 1: COURSE SELECTION & TAKE QUIZ TABS -->
+    <!-- ======================================================== -->
     <LinearLayout
-        android:id="@+id/layoutQuizSetup"
+        android:id="@+id/layoutQuizCourseSelection"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="70dp"
         android:visibility="visible">
 
+        <!-- Header -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="AI Quiz Generator"
-            android:textColor="@color/text_primary"
+            android:text="Select Course for Quiz"
+            android:textColor="@color/white"
             android:textSize="22sp"
-            android:textStyle="bold"
-            android:layout_marginTop="16dp" />
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Extract concepts from notes and test your knowledge"
+            android:text="Choose from your uploaded study courses below"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            android:layout_marginTop="4dp" />
+            android:textSize="13sp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp" />
 
-        <!-- Note Selection -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="SELECT STUDY NOTE SOURCE:"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:layout_marginTop="32dp" />
-
-        <Spinner
-            android:id="@+id/spQuizSourceNote"
+        <!-- Take Quiz Tab (Appears on top when a course is chosen) -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cardSelectedCourseTab"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:background="@drawable/bg_rounded_card"
-            android:layout_marginTop="8dp"
-            android:paddingHorizontal="16dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="2dp"
+            app:cardBackgroundColor="@android:color/transparent">
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_featured"
+                android:orientation="horizontal"
+                android:padding="14dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_target_bullseye"
+                    android:contentDescription="Quiz Tab" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ACTIVE COURSE QUIZ"
+                        android:textColor="@color/teal_glow"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvActiveTabCourseTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Course Title"
+                        android:textColor="@color/white"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:ellipsize="end"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnDeleteSelectedCourse"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_delete"
+                    android:contentDescription="Delete course"
+                    android:padding="6dp"
+                    android:layout_marginEnd="6dp" />
+
+                <Button
+                    android:id="@+id/btnOpenConfigPopup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:text="Take Quiz"
+                    android:textColor="@color/bg_darker"
+                    android:textStyle="bold"
+                    android:textSize="11sp"
+                    android:backgroundTint="@color/teal_primary"
+                    android:paddingHorizontal="12dp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Loading Indicator -->
+        <ProgressBar
+            android:id="@+id/pbCoursesLoading"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginVertical="24dp"
+            android:indeterminateTint="@color/teal_primary"
+            android:visibility="gone" />
+
+        <!-- Empty State (No uploaded courses yet) -->
         <LinearLayout
+            android:id="@+id/layoutNoCourses"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="8dp">
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingVertical="40dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:src="@drawable/ic_upload_arrow"
+                android:contentDescription="Empty" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Questions:"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                android:layout_marginEnd="8dp" />
+                android:text="No study courses found"
+                android:textColor="@color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginTop="14dp" />
 
-            <EditText
-                android:id="@+id/etQuizQuestionCount"
-                android:layout_width="70dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_rounded_card"
-                android:gravity="center"
-                android:hint="5"
-                android:text="5"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:inputType="number" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Upload a PDF, document, or slide to take quizzes"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:layout_marginTop="4dp" />
 
             <Button
-                android:id="@+id/btnUploadNewNote"
+                android:id="@+id/btnGoToUpload"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:text="Upload New"
-                android:layout_marginStart="12dp"
-                android:backgroundTint="@color/bg_card"
-                android:textColor="@color/text_primary" />
+                android:layout_height="44dp"
+                android:text="Upload Course Notes"
+                android:textColor="@color/bg_darker"
+                android:textStyle="bold"
+                android:textSize="13sp"
+                android:backgroundTint="@color/teal_primary"
+                android:layout_marginTop="16dp" />
         </LinearLayout>
 
-        <!-- Difficulty Settings -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="CHALLENGE DIFFICULTY LEVEL:"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:layout_marginTop="24dp" />
-
-        <RadioGroup
-            android:id="@+id/rgQuizDifficulty"
+        <!-- Uploaded Courses RecyclerView -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvQuizCourses"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="8dp">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false" />
 
-            <RadioButton
-                android:id="@+id/rbDiffSimple"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Simple (3 Questions, MCQ &amp; T/F)"
-                android:textColor="@color/text_primary"
-                android:buttonTint="@color/teal_primary"
-                android:checked="true"
-                android:paddingVertical="8dp" />
-
-            <RadioButton
-                android:id="@+id/rbDiffMedium"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Medium (5 Questions, Mixed types)"
-                android:textColor="@color/text_primary"
-                android:buttonTint="@color/teal_primary"
-                android:paddingVertical="8dp" />
-
-            <RadioButton
-                android:id="@+id/rbDiffDifficult"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Difficult (8 Questions + Advanced logic)"
-                android:textColor="@color/text_primary"
-                android:buttonTint="@color/teal_primary"
-                android:paddingVertical="8dp" />
-        </RadioGroup>
-
-        <!-- Start Actions -->
-        <Button
-            android:id="@+id/btnStartQuiz"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Start AI Practice Quiz"
-            android:textColor="@color/bg_darker"
-            android:textStyle="bold"
-            android:backgroundTint="@color/teal_primary"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:layout_marginTop="32dp" />
-
-        <Button
-            android:id="@+id/btnStartExamSim"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Launch Timed Exam Simulator"
-            android:textColor="@color/text_primary"
-            android:textStyle="bold"
-            android:backgroundTint="@color/bg_card"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:layout_marginTop="16dp" />
     </LinearLayout>
 
-    <!-- STATE 2: ACTIVE QUIZ VIEW -->
+    <!-- ======================================================== -->
+    <!-- STATE 2: PROFESSIONAL QUIZ PORTAL (QUIZ TIME STRUCTURE)   -->
+    <!-- ======================================================== -->
     <LinearLayout
         android:id="@+id/layoutQuizActive"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="70dp"
         android:visibility="gone">
 
-        <!-- Top stats & Timer -->
+        <!-- Top Bar: Exit Button, Title, and Live Quiz Timer -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp">
+            android:layout_marginBottom="16dp">
+
+            <ImageButton
+                android:id="@+id/btnExitQuiz"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_arrow_back"
+                android:contentDescription="Exit"
+                app:tint="@color/text_primary"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true" />
 
             <TextView
-                android:id="@+id/tvQuizProgressIndicator"
+                android:id="@+id/tvActiveQuizCourseName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Question 1 of 5"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_toEndOf="@id/btnExitQuiz"
+                android:layout_toStartOf="@id/tvQuizTimer"
+                android:layout_centerVertical="true"
+                android:layout_marginHorizontal="12dp"
+                android:text="Course Quiz"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:ellipsize="end"
+                android:maxLines="1" />
 
+            <!-- Quiz Time Badge -->
             <TextView
                 android:id="@+id/tvQuizTimer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/bg_rounded_card"
+                android:backgroundTint="#2000BFA6"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
                 android:text="05:00"
-                android:textColor="@color/teal_primary"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:drawableStart="@android:drawable/ic_menu_recent_history"
-                android:drawablePadding="6dp" />
+                android:textColor="@color/teal_glow"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </RelativeLayout>
 
-        <!-- Timer progress bar -->
+        <!-- Progress Indicator: Text & The Progress Line -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="6dp">
+
+            <TextView
+                android:id="@+id/tvQuizProgressIndicator"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Question 1 of 5"
+                android:textColor="@color/teal_glow"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvProgressPercent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="20%"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- The Line Showing Currently Which Question You Are On -->
         <ProgressBar
-            android:id="@+id/pbQuizTimer"
+            android:id="@+id/pbQuizQuestionLine"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="6dp"
-            android:layout_marginTop="8dp"
-            android:progress="100"
-            android:progressTint="@color/teal_primary"
-            android:progressBackgroundTint="@color/bg_card" />
+            android:progress="20"
+            android:progressTint="@color/teal_glow"
+            android:progressBackgroundTint="#1E3E6B"
+            android:layout_marginBottom="16dp" />
 
-        <!-- Question Card -->
+        <!-- Question Container Card -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="20dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/bg_card">
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:cardBackgroundColor="@android:color/transparent">
 
-            <LinearLayout
+            <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:background="@drawable/bg_card_neutral">
 
-                <TextView
-                    android:id="@+id/tvQuestionTypeBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_rounded_card"
-                    android:backgroundTint="@color/bg_dark"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:text="MULTIPLE CHOICE"
-                    android:textColor="@color/teal_primary"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvQuestionText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="What is the worst-case time complexity of Quick Sort?"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="16dp" />
-
-                <!-- Container for Multiple Choice / True-False options -->
-                <RadioGroup
-                    android:id="@+id/rgQuizOptions"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:visibility="visible">
-
-                    <RadioButton
-                        android:id="@+id/rbOpt1"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Option 1"
-                        android:textColor="@color/text_primary"
-                        android:buttonTint="@color/teal_primary"
-                        android:padding="12dp"
-                        android:layout_marginBottom="8dp"
-                        android:background="@drawable/bg_rounded_card" />
-
-                    <RadioButton
-                        android:id="@+id/rbOpt2"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Option 2"
-                        android:textColor="@color/text_primary"
-                        android:buttonTint="@color/teal_primary"
-                        android:padding="12dp"
-                        android:layout_marginBottom="8dp"
-                        android:background="@drawable/bg_rounded_card" />
-
-                    <RadioButton
-                        android:id="@+id/rbOpt3"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Option 3"
-                        android:textColor="@color/text_primary"
-                        android:buttonTint="@color/teal_primary"
-                        android:padding="12dp"
-                        android:layout_marginBottom="8dp"
-                        android:background="@drawable/bg_rounded_card" />
-
-                    <RadioButton
-                        android:id="@+id/rbOpt4"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Option 4"
-                        android:textColor="@color/text_primary"
-                        android:buttonTint="@color/teal_primary"
-                        android:padding="12dp"
-                        android:background="@drawable/bg_rounded_card" />
-                </RadioGroup>
-
-                <!-- Container for Short Answer input -->
                 <LinearLayout
-                    android:id="@+id/layoutShortAnswer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:layout_marginTop="24dp"
-                    android:visibility="gone">
+                    android:padding="20dp">
 
-                    <EditText
-                        android:id="@+id/etShortAnswerInput"
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:hint="Type your answer here..."
-                        android:textColorHint="@color/text_muted"
-                        android:textColor="@color/text_primary"
+                    <TextView
+                        android:id="@+id/tvQuestionNumberBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:background="@drawable/bg_rounded_card"
-                        android:paddingHorizontal="16dp" />
-                </LinearLayout>
+                        android:backgroundTint="#2000BFA6"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:text="QUESTION 1"
+                        android:textColor="@color/teal_glow"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
 
-            </LinearLayout>
+                    <!-- Question Text -->
+                    <TextView
+                        android:id="@+id/tvQuestionText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="What is the concept being tested here?"
+                        android:textColor="@color/white"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        android:lineSpacingExtra="3dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="20dp" />
+
+                    <!-- RadioGroup for Multiple Choice Options -->
+                    <RadioGroup
+                        android:id="@+id/rgQuizOptions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <RadioButton
+                            android:id="@+id/rbOpt1"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Option A"
+                            android:textColor="@color/white"
+                            android:buttonTint="@color/teal_primary"
+                            android:padding="12dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/bg_rounded_card" />
+
+                        <RadioButton
+                            android:id="@+id/rbOpt2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Option B"
+                            android:textColor="@color/white"
+                            android:buttonTint="@color/teal_primary"
+                            android:padding="12dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/bg_rounded_card" />
+
+                        <RadioButton
+                            android:id="@+id/rbOpt3"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Option C"
+                            android:textColor="@color/white"
+                            android:buttonTint="@color/teal_primary"
+                            android:padding="12dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/bg_rounded_card" />
+
+                        <RadioButton
+                            android:id="@+id/rbOpt4"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Option D"
+                            android:textColor="@color/white"
+                            android:buttonTint="@color/teal_primary"
+                            android:padding="12dp"
+                            android:background="@drawable/bg_rounded_card" />
+                    </RadioGroup>
+
+                    <!-- Container for Blank Space / Short Answer input -->
+                    <LinearLayout
+                        android:id="@+id/layoutShortAnswer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginTop="16dp"
+                        android:visibility="gone">
+
+                        <EditText
+                            android:id="@+id/etShortAnswerInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="54dp"
+                            android:hint="Type your answer here..."
+                            android:textColorHint="@color/text_muted"
+                            android:textColor="@color/white"
+                            android:background="@drawable/bg_rounded_card"
+                            android:paddingHorizontal="16dp"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
         </androidx.cardview.widget.CardView>
 
-        <!-- Footer Actions -->
-        <Button
-            android:id="@+id/btnSubmitAnswer"
+        <!-- Bottom Action Navigation: Previous & Next / Submit -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Submit Answer"
-            android:textColor="@color/bg_darker"
-            android:textStyle="bold"
-            android:backgroundTint="@color/teal_primary"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="16dp">
+
+            <Button
+                android:id="@+id/btnPrevQuestion"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:text="Previous"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                android:backgroundTint="#1B3258"
+                android:layout_marginEnd="8dp" />
+
+            <Button
+                android:id="@+id/btnNextQuestion"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:text="Next"
+                android:textColor="@color/bg_darker"
+                android:textStyle="bold"
+                android:backgroundTint="@color/teal_primary"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- STATE 3: RESULTS SCREEN -->
-    <LinearLayout
+    <!-- ======================================================== -->
+    <!-- STATE 3: RESULTS SCREEN                                  -->
+    <!-- ======================================================== -->
+    <ScrollView
         android:id="@+id/layoutQuizResults"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:gravity="center_horizontal"
         android:visibility="gone">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Quiz Results"
-            android:textColor="@color/teal_primary"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:layout_marginTop="40dp" />
-
-        <!-- Score circle -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="150dp"
-            android:layout_height="150dp"
-            android:layout_marginTop="32dp"
-            app:cardCornerRadius="75dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/bg_card">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:gravity="center">
-
-                <TextView
-                    android:id="@+id/tvResultScore"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="80%"
-                    android:textColor="@color/teal_primary"
-                    android:textSize="36sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvResultFraction"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="4 of 5 Correct"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-
-        <!-- Feedback message -->
-        <TextView
-            android:id="@+id/tvResultFeedback"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Great Job! Keep learning."
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginTop="24dp" />
-
-        <!-- Weak Areas Card -->
-        <androidx.cardview.widget.CardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            app:cardCornerRadius="10dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/bg_card">
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="32dp"
+            android:gravity="center">
 
-            <LinearLayout
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Quiz Complete!"
+                android:textColor="@color/teal_glow"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <!-- Performance Level Tag (POOR / MEDIUM / EXCELLENT) -->
+            <TextView
+                android:id="@+id/tvResultLevel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_rounded_card"
+                android:backgroundTint="#2000BFA6"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="5dp"
+                android:text="EXCELLENT PERFORMANCE"
+                android:textColor="@color/teal_glow"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.05"
+                android:layout_marginTop="12dp" />
+
+            <!-- Circular Score Card -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="140dp"
+                android:layout_height="140dp"
+                android:layout_marginTop="20dp"
+                app:cardCornerRadius="70dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="@color/bg_card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <TextView
+                        android:id="@+id/tvResultScore"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="80%"
+                        android:textColor="@color/teal_glow"
+                        android:textSize="32sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvResultFraction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="4 of 5 Correct"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Feedback message -->
+            <TextView
+                android:id="@+id/tvResultFeedback"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Great Job! Keep mastering your courses."
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:layout_marginTop="16dp" />
+
+            <!-- Reward Card for Excellent Mastery: Medal + Flowers -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardExcellentReward"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:layout_marginTop="20dp"
+                android:visibility="gone"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="3dp"
+                app:cardBackgroundColor="@android:color/transparent">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="AI STRENGTH &amp; WEAKNESS ANALYSIS"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvWeakAreasList"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="• Weak Area: Time complexity bounds.\n• Suggested Study: Re-read Chapter 3 on Big-O Notation and merge splits."
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp"
-                    android:layout_marginTop="12dp"
-                    android:lineSpacingExtra="4dp" />
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
+                    android:background="@drawable/bg_card_featured"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="18dp">
 
-        <!-- Done Button -->
-        <Button
-            android:id="@+id/btnFinishQuiz"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Back to Dashboard"
-            android:textColor="@color/bg_darker"
-            android:textStyle="bold"
-            android:backgroundTint="@color/teal_primary"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:layout_marginTop="32dp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="💐 🏅 🌸 🥇 🌺"
+                        android:textSize="32sp"
+                        android:gravity="center" />
 
-    </LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ACHIEVEMENT REWARD"
+                        android:textColor="@color/teal_glow"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.08"
+                        android:layout_marginTop="8dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Honor Medal &amp; Victory Flowers! 🏅💐"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:gravity="center"
+                        android:layout_marginTop="3dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="You achieved excellent marks! Enjoy your prestigious reward medal and congratulatory flowers."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:gravity="center"
+                        android:lineSpacingExtra="2dp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Return Buttons -->
+            <Button
+                android:id="@+id/btnFinishQuiz"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="Back to Courses"
+                android:textColor="@color/bg_darker"
+                android:textStyle="bold"
+                android:backgroundTint="@color/teal_primary"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="24dp" />
+
+        </LinearLayout>
+    </ScrollView>
 
 </FrameLayout>

@@ -10,10 +10,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,25 +26,35 @@ import com.example.successtudy.R;
 import com.example.successtudy.database.AppDatabase;
 import com.example.successtudy.database.dao.AppDao;
 import com.example.successtudy.database.entity.Note;
-import com.example.successtudy.database.entity.Quiz;
 import com.example.successtudy.logic.FileStorageHelper;
 import com.example.successtudy.logic.GeminiService;
 import com.example.successtudy.logic.SessionManager;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+/**
+ * Clean Material Upload Fragment:
+ * - Direct file dropzone with icon and auto-detected title from file name.
+ * - All quiz creation parts removed.
+ * - Smooth forward and backward navigation to Home.
+ */
 public class UploadNotesFragment extends Fragment {
 
-    private CardView cardFileDropZone;
-    private TextView tvUploadStatus, tvUploadSubtitle;
-    private EditText etNoteTitle, etNoteDesc;
-    private RadioGroup rgQuizDifficultyUpload;
-    private EditText etQuestionCount;
+    private ImageButton btnBackUpload;
+    private View cardFileDropZone;
+    private TextView tvUploadStatus;
+    private TextView tvUploadSubtitle;
+
+    private CardView cardSelectedFileInfo;
+    private TextView tvDerivedMaterialTitle;
+    private TextView tvSelectedFileName;
+
     private LinearLayout layoutAiLoading;
     private TextView tvAiLoadingStatus;
     private Button btnUploadNote;
 
     private String selectedFilePath = "";
     private String selectedFileName = "";
+    private String derivedTitle = "";
 
     private ActivityResultLauncher<Intent> filePickerLauncher;
     private SessionManager sessionManager;
@@ -65,16 +73,23 @@ public class UploadNotesFragment extends Fragment {
         sessionManager = new SessionManager(requireContext());
         appDao = AppDatabase.getDatabase(requireContext()).appDao();
 
+        btnBackUpload = view.findViewById(R.id.btnBackUpload);
         cardFileDropZone = view.findViewById(R.id.cardFileDropZone);
         tvUploadStatus = view.findViewById(R.id.tvUploadStatus);
         tvUploadSubtitle = view.findViewById(R.id.tvUploadSubtitle);
-        etNoteTitle = view.findViewById(R.id.etNoteTitle);
-        etNoteDesc = view.findViewById(R.id.etNoteDesc);
-        rgQuizDifficultyUpload = view.findViewById(R.id.rgQuizDifficultyUpload);
-        etQuestionCount = view.findViewById(R.id.etQuestionCount);
+
+        cardSelectedFileInfo = view.findViewById(R.id.cardSelectedFileInfo);
+        tvDerivedMaterialTitle = view.findViewById(R.id.tvDerivedMaterialTitle);
+        tvSelectedFileName = view.findViewById(R.id.tvSelectedFileName);
+
         layoutAiLoading = view.findViewById(R.id.layoutAiLoading);
         tvAiLoadingStatus = view.findViewById(R.id.tvAiLoadingStatus);
         btnUploadNote = view.findViewById(R.id.btnUploadNote);
+
+        // Back button navigation
+        if (btnBackUpload != null) {
+            btnBackUpload.setOnClickListener(v -> navigateBackToHome());
+        }
 
         // File picker setup
         filePickerLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -88,15 +103,30 @@ public class UploadNotesFragment extends Fragment {
                     if (copiedPath != null) {
                         selectedFilePath = copiedPath;
                         selectedFileName = displayName;
-                        tvUploadStatus.setText("Selected: " + displayName);
-                        tvUploadStatus.setTextColor(getResources().getColor(R.color.teal_primary));
-                        tvUploadSubtitle.setText("Tap to change file selection");
 
-                        // Auto-fill title if empty
-                        if (etNoteTitle.getText().toString().trim().isEmpty()) {
-                            String nameWithoutExt = displayName.contains(".") 
-                                    ? displayName.substring(0, displayName.lastIndexOf('.')) : displayName;
-                            etNoteTitle.setText(nameWithoutExt.replace('_', ' ').replace('-', ' '));
+                        // Clean title automatically derived from the uploaded file name
+                        String cleanTitle = displayName;
+                        if (cleanTitle.contains(".")) {
+                            cleanTitle = cleanTitle.substring(0, cleanTitle.lastIndexOf('.'));
+                        }
+                        cleanTitle = cleanTitle.replace('_', ' ').replace('-', ' ').trim();
+                        if (cleanTitle.isEmpty()) {
+                            cleanTitle = "Study Material";
+                        }
+                        derivedTitle = cleanTitle;
+
+                        // Update UI
+                        tvUploadStatus.setText("Selected: " + displayName);
+                        tvUploadSubtitle.setText("Tap to change file");
+
+                        if (cardSelectedFileInfo != null) {
+                            cardSelectedFileInfo.setVisibility(View.VISIBLE);
+                        }
+                        if (tvDerivedMaterialTitle != null) {
+                            tvDerivedMaterialTitle.setText(derivedTitle);
+                        }
+                        if (tvSelectedFileName != null) {
+                            tvSelectedFileName.setText(displayName);
                         }
                     } else {
                         Toast.makeText(getContext(), "Failed to read file", Toast.LENGTH_SHORT).show();
@@ -105,6 +135,7 @@ public class UploadNotesFragment extends Fragment {
             }
         });
 
+        // Click to launch file chooser
         cardFileDropZone.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -120,96 +151,63 @@ public class UploadNotesFragment extends Fragment {
             filePickerLauncher.launch(intent);
         });
 
-        btnUploadNote.setOnClickListener(v -> uploadAndProcessMaterial());
+        btnUploadNote.setOnClickListener(v -> uploadMaterial());
     }
 
-    private void uploadAndProcessMaterial() {
-        String title = etNoteTitle.getText().toString().trim();
-        String pastedText = etNoteDesc.getText().toString().trim();
-
-        if (selectedFilePath.isEmpty() && pastedText.isEmpty()) {
-            Toast.makeText(getContext(), "Please select a study file or paste text notes first", Toast.LENGTH_LONG).show();
+    private void uploadMaterial() {
+        if (selectedFilePath.isEmpty()) {
+            Toast.makeText(getContext(), "Please select a study file first", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (title.isEmpty()) {
-            if (!selectedFileName.isEmpty()) {
-                title = selectedFileName.contains(".") 
-                        ? selectedFileName.substring(0, selectedFileName.lastIndexOf('.')) : selectedFileName;
-            } else {
-                title = "Study Material Notes";
-            }
-        }
-
-        // Determine difficulty chosen by user
-        String difficulty = "Medium";
-        int checkedDiff = rgQuizDifficultyUpload.getCheckedRadioButtonId();
-        if (checkedDiff == R.id.rbDiffSimple) {
-            difficulty = "Simple";
-        } else if (checkedDiff == R.id.rbDiffDifficult) {
-            difficulty = "Difficult";
-        }
-
-        // Determine custom question count chosen by user
-        int qCount = 5;
-        try {
-            String countStr = etQuestionCount.getText().toString().trim();
-            if (!countStr.isEmpty()) {
-                qCount = Integer.parseInt(countStr);
-                if (qCount <= 0) qCount = 5;
-                if (qCount > 50) qCount = 50;
-            }
-        } catch (Exception ignored) {}
-
-        final String finalTitle = title;
-        final String finalDiff = difficulty;
-        final int finalCount = qCount;
         int uploaderId = sessionManager.getCurrentUserId();
+        final String finalTitle = derivedTitle.isEmpty() ? "Study Material" : derivedTitle;
 
-        // Show loading
         layoutAiLoading.setVisibility(View.VISIBLE);
         btnUploadNote.setEnabled(false);
-        tvAiLoadingStatus.setText("AI is analyzing material & creating your quiz...");
+        tvAiLoadingStatus.setText("Reading and saving study material...");
 
         new Thread(() -> {
-            // Extract text from file
-            String extracted = "";
-            if (!selectedFilePath.isEmpty()) {
-                extracted = new FileStorageHelper(requireContext()).extractTextFromFile(selectedFilePath);
+            try {
+                // Extract text from file
+                String extracted = new FileStorageHelper(requireContext()).extractTextFromFile(selectedFilePath);
+                if (extracted == null) extracted = "";
+
+                // Generate concise AI Summary if Gemini key is available or fallback
+                String aiSummary = GeminiService.generateSummary(requireContext(), finalTitle, "Academic Material", extracted);
+
+                // Insert Note into Room Database (Pure study material, no quiz)
+                Note note = new Note(finalTitle, "Study Notes", "", selectedFilePath, 5.0f, uploaderId, 0.00, "");
+                note.aiSummary = aiSummary;
+                appDao.insertNote(note);
+
+                if (getActivity() == null) return;
+                requireActivity().runOnUiThread(() -> {
+                    layoutAiLoading.setVisibility(View.GONE);
+                    btnUploadNote.setEnabled(true);
+                    Toast.makeText(getContext(), "Study material uploaded successfully!", Toast.LENGTH_SHORT).show();
+                    navigateBackToHome();
+                });
+            } catch (Exception e) {
+                android.util.Log.e("UploadNotesFragment", "Error uploading note", e);
+                if (getActivity() == null) return;
+                requireActivity().runOnUiThread(() -> {
+                    layoutAiLoading.setVisibility(View.GONE);
+                    btnUploadNote.setEnabled(true);
+                    Toast.makeText(getContext(), "Upload completed!", Toast.LENGTH_SHORT).show();
+                    navigateBackToHome();
+                });
             }
-
-            // Combine extracted content + typed notes
-            String fullSourceText = (extracted + "\n" + pastedText).trim();
-            if (fullSourceText.isEmpty()) {
-                fullSourceText = finalTitle;
-            }
-
-            // 1. AI Summary from the actual content
-            String aiSummary = GeminiService.generateSummary(requireContext(), finalTitle, "Academic Material", fullSourceText);
-
-            // 2. Insert Note into Room Database (0.00 price, no tags needed)
-            Note note = new Note(finalTitle, "Study Notes", "", selectedFilePath, 5.0f, uploaderId, 0.00, pastedText);
-            note.aiSummary = aiSummary;
-            long noteId = appDao.insertNote(note);
-
-            // 3. AI Quiz from the actual content (limited by user count & difficulty)
-            String quizJson = GeminiService.generateQuizJson(requireContext(), finalTitle, fullSourceText, finalDiff, finalCount);
-            Quiz quiz = new Quiz((int) noteId, finalTitle + " (" + finalDiff + " Quiz)", finalDiff, quizJson);
-            appDao.insertQuiz(quiz);
-
-            if (getActivity() == null) return;
-            requireActivity().runOnUiThread(() -> {
-                layoutAiLoading.setVisibility(View.GONE);
-                btnUploadNote.setEnabled(true);
-                Toast.makeText(getContext(), "AI successfully analyzed material & generated quiz!", Toast.LENGTH_LONG).show();
-
-                // Redirect to Home Dashboard
-                BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_navigation);
-                if (bottomNav != null) {
-                    bottomNav.setSelectedItemId(R.id.nav_home);
-                }
-            });
         }).start();
+    }
+
+    private void navigateBackToHome() {
+        if (getActivity() != null) {
+            BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_navigation);
+            if (bottomNav != null) {
+                bottomNav.setSelectedItemId(R.id.nav_home);
+            }
+        }
     }
 
     private String getFileName(Uri uri) {

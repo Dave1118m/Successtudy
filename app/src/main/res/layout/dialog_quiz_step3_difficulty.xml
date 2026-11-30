@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_rounded_card"
+    android:backgroundTint="#0F1F38"
+    android:padding="22dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Step 3 of 3"
+        android:textColor="@color/teal_glow"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.08" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Select Difficulty"
+        android:textColor="@color/white"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_marginTop="2dp" />
+
+    <TextView
+        android:id="@+id/tvStep3Summary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Finalizing practice test"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
+        android:layout_marginTop="4dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#1E3E6B"
+        android:layout_marginVertical="16dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CHOOSE CHALLENGE LEVEL:"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.05" />
+
+    <RadioGroup
+        android:id="@+id/rgConfigDifficulty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="8dp">
+
+        <RadioButton
+            android:id="@+id/rbConfigDiffSimple"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Simple (Foundational concepts &amp; facts)"
+            android:textColor="@color/white"
+            android:buttonTint="@color/teal_primary"
+            android:textSize="13sp" />
+
+        <RadioButton
+            android:id="@+id/rbConfigDiffMedium"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Medium (Balanced standard academic exam)"
+            android:textColor="@color/white"
+            android:buttonTint="@color/teal_primary"
+            android:checked="true"
+            android:textSize="13sp" />
+
+        <RadioButton
+            android:id="@+id/rbConfigDiffDifficult"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Difficult (Advanced reasoning &amp; analysis)"
+            android:textColor="@color/white"
+            android:buttonTint="@color/teal_primary"
+            android:textSize="13sp" />
+    </RadioGroup>
+
+    <!-- Start Quiz Button -->
+    <Button
+        android:id="@+id/btnStep3StartQuiz"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="🚀 Start Quiz Now"
+        android:textColor="@color/bg_darker"
+        android:textStyle="bold"
+        android:textSize="15sp"
+        android:backgroundTint="@color/teal_primary"
+        android:layout_marginTop="20dp" />
+
+    <Button
+        android:id="@+id/btnStep3Back"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:text="Back"
+        android:textColor="@color/text_secondary"
+        android:background="?attr/selectableItemBackground"
+        android:layout_marginTop="4dp" />
+
+</LinearLayout>

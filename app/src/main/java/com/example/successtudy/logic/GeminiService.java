@@ -99,6 +99,10 @@ public class GeminiService {
      * Generates a quiz based strictly on the uploaded material text.
      */
     public static String generateQuizJson(Context context, String title, String contentText, String difficulty, int count) {
+        return generateQuizJson(context, title, contentText, difficulty, count, "Choice");
+    }
+
+    public static String generateQuizJson(Context context, String title, String contentText, String difficulty, int count, String questionType) {
         String apiKey = getApiKey(context);
         String trimmedContent = contentText != null && contentText.length() > 12000 
                 ? contentText.substring(0, 12000) : (contentText != null ? contentText : "");
@@ -107,13 +111,22 @@ public class GeminiService {
             return createFallbackQuizJson(trimmedContent, difficulty, count);
         }
 
+        String typeInstruction = "3. Create high-quality Multiple-Choice Questions (MCQ) with 4 plausible options.\n";
+        if ("True / False".equalsIgnoreCase(questionType)) {
+            typeInstruction = "3. Create all questions as True/False (TF) questions with choices [\"True\", \"False\"].\n";
+        } else if ("Blank Space".equalsIgnoreCase(questionType)) {
+            typeInstruction = "3. Create all questions as Fill-in-the-Blank / Blank Space questions using \"______\" in the question sentence, set type to \"SA\", choices to [], and answerKeyword to the missing term.\n";
+        } else if ("Short Answer".equalsIgnoreCase(questionType)) {
+            typeInstruction = "3. Create all questions as Short Answer questions testing key concepts concisely, set type to \"SA\", choices to [], and answerKeyword to the correct answer term.\n";
+        }
+
         String model = getModel(context);
         String prompt = "You are an academic examiner. Carefully read the following study material and create exactly " + count 
                 + " challenging quiz questions tailored to difficulty level: " + difficulty + ".\n\n"
                 + "CRITICAL RULES:\n"
                 + "1. ALL questions MUST test specific, substantive facts, concepts, definitions, formulas, or principles found directly within the text below.\n"
-                + "2. DO NOT ask meta-questions about the title, file name, author, or document structure. (Never ask 'What is the title?' or 'What is this document about?').\n"
-                + "3. Create high-quality Multiple-Choice Questions (MCQ) with 4 plausible options, True/False (TF) questions, and Short Answer (SA) questions.\n"
+                + "2. DO NOT ask meta-questions about the title, file name, author, or document structure.\n"
+                + typeInstruction
                 + "4. Return ONLY a valid JSON array of objects without any markdown formatting.\n\n"
                 + "Study Material Text:\n" + trimmedContent + "\n\n"
                 + "Output JSON Schema:\n"
